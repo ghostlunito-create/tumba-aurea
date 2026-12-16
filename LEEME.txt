@@ -1,0 +1,21 @@
+TUMBA ÁUREA 1.1.1 — VERSIÓN PWA
+
+Este paquete permite publicar el juego como una aplicación web instalable (PWA).
+
+IMPORTANTE: para instalarla en iPhone debe estar publicada en una dirección HTTPS.
+
+PUBLICACIÓN SENCILLA CON GITHUB PAGES:
+1. Entra en https://github.com y crea una cuenta si no tienes una.
+2. Crea un repositorio nuevo, por ejemplo: tumba-aurea.
+3. Sube TODOS los archivos y carpetas de este paquete, conservando su estructura.
+4. En el repositorio abre Settings > Pages.
+5. En Build and deployment elige Deploy from a branch, rama main y carpeta /(root); guarda.
+6. Espera a que GitHub Pages publique la web y abre la dirección HTTPS que te dará.
+
+INSTALAR EN IPHONE:
+1. Abre esa dirección en Safari.
+2. Pulsa Compartir.
+3. Selecciona Añadir a pantalla de inicio.
+4. Activa «Abrir como app» si aparece y pulsa Añadir.
+
+El juego conserva su guardado local del navegador. La primera carga necesita internet; después, los archivos principales quedan disponibles sin conexión gracias al service worker.
