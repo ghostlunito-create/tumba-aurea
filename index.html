@@ -145,12 +145,18 @@ vig=document.createElement('canvas');vig.width=vw;vig.height=vh;const x=vig.getC
 addEventListener('resize',fit);
 // ---------- control
 function input(dx,dz){if(state!=='play'||ov.style.display!=='none')return;if(!P.dir){if(open(P.cx+dx,P.cz+dz)){P.dir=[dx,dz];P.nx=P.cx+dx;P.nz=P.cz+dz;G.started=true}}
-else if(dx===-P.dir[0]&&dz===-P.dir[1]){P.dir=[dx,dz];P.nx=P.cx;P.nz=P.cz;P.want=null}else if(dx!==P.dir[0]||dz!==P.dir[1]){P.want=[dx,dz];P.wt=.35}}
+else if(dx===-P.dir[0]&&dz===-P.dir[1]){P.dir=[dx,dz];P.nx=P.cx;P.nz=P.cz;P.want=null}else if(dx!==P.dir[0]||dz!==P.dir[1]){P.want=[dx,dz];P.wt=.55}}
 function arrive(){let[dx,dz]=P.dir;if(P.want&&open(P.cx+P.want[0],P.cz+P.want[1])){P.dir=P.want;P.want=null;[dx,dz]=P.dir}
 if(open(P.cx+dx,P.cz+dz)){P.nx=P.cx+dx;P.nz=P.cz+dz}else{P.dir=null;P.want=null;shake=.25;burst(P.cx*T+8+dx*7,P.cz*T+8+dz*7,'#fff',6,40)}}
 const DIRS={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Escape'){e.preventDefault();if(state==='play')pauseGame();else if(state==='paused')resumeGame();return}if(ov.style.display!=='none'&&e.code!=='Enter'&&e.code!=='Space')return;if(DIRS[e.code]){e.preventDefault();input(...DIRS[e.code])}else if(e.code==='KeyR'){if(state==='dead'){if(lives>0)continueAttempt()}else retry()}else if(e.code==='Enter'||e.code==='Space'){if(document.activeElement&&document.activeElement.tagName==='BUTTON')return;e.preventDefault();primary()}});
-let sw=null;cv.addEventListener('pointerdown',e=>{sw=[e.clientX,e.clientY]});addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw[0],dz=e.clientY-sw[1];sw=null;if(Math.hypot(dx,dz)<20)return;Math.abs(dx)>Math.abs(dz)?input(Math.sign(dx),0):input(0,Math.sign(dz))});
+// Controles táctiles de respuesta inmediata: registra el giro al superar el umbral,
+// sin esperar a que el jugador levante el dedo. Se conserva un solo giro por gesto.
+let sw=null;cv.style.touchAction='none';
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;sw={id:e.pointerId,x:e.clientX,y:e.clientY,done:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()},{passive:false});
+cv.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id||sw.done)return;const dx=e.clientX-sw.x,dz=e.clientY-sw.y;if(Math.hypot(dx,dz)<12)return;sw.done=true;if(Math.abs(dx)>Math.abs(dz))input(Math.sign(dx),0);else input(0,Math.sign(dz));e.preventDefault()},{passive:false});
+function endSwipe(e){if(!sw||e.pointerId!==sw.id)return;sw=null;e.preventDefault()}
+cv.addEventListener('pointerup',endSwipe,{passive:false});cv.addEventListener('pointercancel',endSwipe,{passive:false});
 const ov=$('ov'),show=h=>{delete ov.dataset.shop;ov.innerHTML='<div class="card">'+h+'</div>';ov.style.display='flex';const b=ov.querySelector('.pri');if(b)b.focus()},hide=()=>{delete ov.dataset.shop;ov.style.display='none';if(document.activeElement)document.activeElement.blur()};
 function pauseGame(){if(state!=='play')return;state='paused';musicPause();show('<h2>JUEGO EN PAUSA</h2><p>La tumba espera...</p><div class="btns"><button class="pri" data-a="resume">CONTINUAR</button><button data-a="settings">AUDIO</button><button data-a="retry">REINICIAR</button><button data-a="pauseMenu">MENÚ PRINCIPAL</button></div><p>Esc · Continuar</p>')}
 function resumeGame(){if(state!=='paused')return;hide();state='play';musicStart();$('pauseBtn').focus?.()}
